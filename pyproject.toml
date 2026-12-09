@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "assistant"
+version = "0.1.0"
+description = "Private LLM - Commercial Product Assistant"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic-settings",
+    "ollama",
+    "chromadb",
+    "pdfplumber",
+    "streamlit",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

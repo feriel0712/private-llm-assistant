@@ -1,0 +1,10 @@
+# Configuration Streamlit du projet (lue quand on lance streamlit depuis le dossier chatbot)
+
+[server]
+# L'interface n'est accessible que depuis ce PC, pas depuis le réseau
+address = "localhost"
+port = 8501
+
+[browser]
+# Ne pas envoyer de statistiques d'utilisation à Streamlit
+gatherUsageStats = false
