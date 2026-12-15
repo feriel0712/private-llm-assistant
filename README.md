@@ -8,12 +8,35 @@ Tout tourne en local : aucune donnée ne quitte le poste.
 
 ## Fonctionnement
 
+```mermaid
+flowchart LR
+    subgraph IDX["Indexation · scripts/ingest.py"]
+        direction LR
+        PDF[("Fiches PDF<br/>data/raw")] --> DEC["Découpage<br/>par rubrique"]
+        DEC --> VEC["Vecteurs<br/>bge-m3 (Ollama)"]
+        VEC --> CHR[("ChromaDB<br/>index vectoriel")]
+    end
+
+    subgraph Q["Question · service.ask()"]
+        direction LR
+        UI["Interface<br/>Streamlit, chat.py"] --> GIN["Garde-fous entrée<br/>injection, longueur"]
+        GIN --> RET["Recherche<br/>produit + version"]
+        RET --> LLM["Qwen3 4B<br/>génération (Ollama)"]
+        LLM --> GOUT["Garde-fous sortie<br/>citations, chiffres"]
+        GOUT --> REP["Réponse<br/>avec sources [S1]"]
+        REP --> MEM[("Mémoire SQLite<br/>produit, date contrat")]
+        MEM -. question suivante .-> RET
+    end
+
+    CHR --> RET
+
+    classDef data fill:#E1F5EE,stroke:#0F6E56,color:#085041
+    classDef proc fill:#EEEDFE,stroke:#534AB7,color:#3C3489
+    class PDF,CHR,REP,MEM data
+    class DEC,VEC,UI,GIN,RET,LLM,GOUT proc
 ```
-PDF  →  lecture (pdfplumber)  →  découpage par rubrique  →  vecteurs (bge-m3)  →  ChromaDB
-                                                                                    │
-Question → garde-fous d'entrée → détection produit / date du contrat → recherche ──┘
-         → Qwen3 (Ollama) → contrôle des citations et des chiffres → réponse + sources
-```
+
+En vert : données et stockage ; en violet : traitement. Tout tourne en local via Ollama.
 
 - **Versions de fiches** : la version applicable est choisie selon la date de signature du
   contrat. Sans date, l'assistant répond pour chaque version ; si l'année est ambiguë, il demande le mois.
@@ -82,9 +105,8 @@ Les réglages (URL d'Ollama, modèles, température, taille du contexte) sont da
 
 | Indicateur | Résultat |
 |---|---|
-| Bon type de réponse (répondu / refusé / non trouvé) | 47 / 47 |
-| Chiffres attendus présents | 40 / 41 |
-| Temps de réponse moyen | ≈ 12,5 s (Qwen3 4B en local) |
-
-Erreur connue : `alpha-08` (âge maximal de souscription, contrat de 2018), où le modèle
-répond « non précisé » alors que la rubrique est retrouvée.
+| Bon type de réponse (répondu / refusé / non trouvé) | 49 / 49 |
+| Bon produit repéré | 44 / 44 |
+| Bonne(s) version(s) de fiche | 42 / 42 |
+| Faits attendus présents | 43 / 43 |
+| Temps de réponse (Qwen3 4B en local) | médiane ≈ 14 s ; comparaisons de produits ≈ 3 à 4 min |

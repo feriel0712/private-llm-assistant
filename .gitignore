@@ -3,5 +3,8 @@ __pycache__/
 *.egg-info/
 data/
 .env
-logs/.pytest_cache/
+logs/
+.pytest_cache/
 *.ipynb_checkpoints/
+*.db
+*.sqlite3
